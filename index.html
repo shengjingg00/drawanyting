@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <canvas id="c" width="500" height="500" style="border:1px solid #000; cursor:crosshair;"></canvas>
+    <script>
+        const c = document.getElementById('c'), ctx = c.getContext('2d');
+        let drawing = false;
+        c.onmousedown = () => drawing = true;
+        c.onmouseup = () => { drawing = false; ctx.beginPath(); };
+        c.onmousemove = (e) => {
+            if(!drawing) return;
+            ctx.lineWidth = 2; ctx.lineTo(e.clientX - c.offsetLeft, e.clientY - c.offsetTop); ctx.stroke();
+        };
+    </script>
+</body>
+</html>
