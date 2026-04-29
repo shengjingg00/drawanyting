@@ -1,16 +1,51 @@
 <!DOCTYPE html>
 <html>
-<body>
-    <canvas id="c" width="500" height="500" style="border:1px solid #000; cursor:crosshair;"></canvas>
+<head>
+    <meta charset="UTF-8">
+    <title>极简画板</title>
+</head>
+<body style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f0f0f0;">
+    
+    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h3 style="margin-top: 0;">🎨 随手涂鸦</h3>
+        <canvas id="c" width="600" height="400" style="border: 2px solid #ddd; background: #fff; cursor: crosshair; border-radius: 4px;"></canvas>
+        <br>
+        <button onclick="clearCanvas()" style="margin-top: 15px; padding: 10px 25px; background: #ff4757; color: white; border: none; border-radius: 5px; cursor: pointer;">清除画板</button>
+    </div>
+
     <script>
         const c = document.getElementById('c'), ctx = c.getContext('2d');
         let drawing = false;
-        c.onmousedown = () => drawing = true;
+
+        // 获取精确的 Canvas 相对坐标
+        const getPos = (e) => {
+            const rect = c.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        };
+
+        c.onmousedown = (e) => {
+            drawing = true;
+            const pos = getPos(e);
+            ctx.moveTo(pos.x, pos.y);
+        };
+
         c.onmouseup = () => { drawing = false; ctx.beginPath(); };
+
         c.onmousemove = (e) => {
             if(!drawing) return;
-            ctx.lineWidth = 2; ctx.lineTo(e.clientX - c.offsetLeft, e.clientY - c.offsetTop); ctx.stroke();
+            const pos = getPos(e);
+            ctx.lineWidth = 2;
+            ctx.lineCap = "round"; // 使笔触更圆润
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
         };
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, c.width, c.height);
+        }
     </script>
 </body>
 </html>
